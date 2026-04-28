@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sri Lanka · TukTuk Tournament Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1612;
+    --paper: #f5f0e8;
+    --paper2: #ede8dc;
+    --muted: #8a8070;
+    --accent: #c8502a;
+    --accent2: #2a6b5a;
+    --gold: #b89c4a;
+    --border: #d4ccbc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2.5rem 3rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border: 1px solid rgba(245,240,232,0.08);
+    border-radius: 50%;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 200px; height: 200px;
+    border: 1px solid rgba(245,240,232,0.05);
+    border-radius: 50%;
+  }
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+  .header h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .header-sub {
+    font-size: 13px;
+    color: rgba(245,240,232,0.55);
+    font-weight: 300;
+    letter-spacing: 0.02em;
+  }
+
+  /* LAYOUT */
+  .main {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 140px);
+  }
+
+  /* LEFT PANEL — CONTROLS */
+  .controls {
+    background: var(--paper2);
+    border-right: 1px solid var(--border);
+    padding: 2rem;
+    overflow-y: auto;
+    position: sticky;
+    top: 0;
+    height: calc(100vh - 140px);
+  }
+
+  .section-head {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.2rem;
+  }
+
+  .control-group { margin-bottom: 1.8rem; }
+
+  .control-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.4rem;
+    display: block;
+  }
+
+  .date-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .date-input-wrap { position: relative; }
+  .date-input-wrap label {
+    font-size: 10px;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  input[type="date"], select {
+    width: 100%;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="date"]:focus, select:focus {
+    border-color: var(--accent2);
+  }
+
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    background: var(--ink);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .slider-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    min-width: 50px;
+    text-align: right;
+    color: var(--ink);
+  }
+
+  .flight-options { display: grid; gap: 6px; }
+  .flight-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .flight-option:hover { border-color: var(--accent2); }
+  .flight-option.selected {
+    border-color: var(--accent2);
+    background: rgba(42,107,90,0.06);
+  }
+  .flight-option input { display: none; }
+  .flight-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .flight-option.selected .flight-dot {
+    border-color: var(--accent2);
+    background: var(--accent2);
+  }
+  .flight-info { flex: 1; }
+  .flight-name { font-size: 12px; font-weight: 500; color: var(--ink); }
+  .flight-detail { font-size: 11px; color: var(--muted); }
+  .flight-price {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .checkbox-group { display: grid; gap: 6px; }
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .checkbox-item:hover { border-color: var(--gold); }
+  .checkbox-item.checked {
+    border-color: var(--gold);
+    background: rgba(184,156,74,0.06);
+  }
+  .checkbox-item input { display: none; }
+  .check-box {
+    width: 14px; height: 14px;
+    border: 2px solid var(--border);
+    border-radius: 2px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    font-size: 9px;
+  }
+  .checkbox-item.checked .check-box {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: white;
+  }
+  .checkbox-label { font-size: 12px; color: var(--ink); flex: 1; }
+  .checkbox-price {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* RIGHT PANEL */
+  .output {
+    padding: 2.5rem 3rem;
+    overflow-y: auto;
+  }
+
+  /* COST SUMMARY */
+  .cost-hero {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 8px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .cost-hero::before {
+    content: '';
+    position: absolute;
+    bottom: -40px; right: -40px;
+    width: 180px; height: 180px;
+    border: 1px solid rgba(245,240,232,0.06);
+    border-radius: 50%;
+  }
+  .cost-label-sm {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .cost-total-num {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    transition: all 0.3s;
+  }
+  .cost-total-sub {
+    font-size: 12px;
+    color: rgba(245,240,232,0.45);
+    margin-top: 4px;
+  }
+  .cost-per-person {
+    text-align: right;
+  }
+  .cost-pp-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.4rem;
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .cost-pp-label {
+    font-size: 11px;
+    color: rgba(245,240,232,0.45);
+    margin-top: 3px;
+  }
+
+  /* TRIP TIMELINE */
+  .timeline {
+    margin-bottom: 2.5rem;
+  }
+  .timeline-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 1.2rem;
+  }
+  .timeline-grid {
+    position: relative;
+  }
+  .timeline-grid::before {
+    content: '';
+    position: absolute;
+    left: 72px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+  .tl-item {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 0;
+    margin-bottom: 4px;
+  }
+  .tl-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    padding: 10px 12px 10px 0;
+    text-align: right;
+    line-height: 1.4;
+  }
+  .tl-content {
+    padding: 8px 0 8px 18px;
+    border-left: 3px solid transparent;
+    margin-left: -1px;
+  }
+  .tl-content.race { border-left-color: var(--accent); }
+  .tl-content.key { border-left-color: var(--gold); }
+  .tl-content.travel { border-left-color: var(--accent2); }
+  .tl-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .tl-desc { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  /* BREAKDOWN TABLE */
+  .breakdown {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  .breakdown-head {
+    background: var(--paper2);
+    padding: 0.85rem 1.25rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-row:hover { background: var(--paper); }
+  .breakdown-row.total {
+    background: var(--paper2);
+    border-top: 1px solid var(--border);
+  }
+  .br-label { font-size: 13px; color: var(--ink); }
+  .br-note { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .br-amount {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    text-align: right;
+  }
+  .br-amount.highlight { color: var(--accent); }
+  .br-amount.total-amount {
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  /* ALERTS */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .alert-icon { flex-shrink: 0; font-size: 14px; margin-top: 1px; }
+  .alert.warn { background: rgba(184,156,74,0.1); border: 1px solid rgba(184,156,74,0.3); color: #6b5a20; }
+  .alert.good { background: rgba(42,107,90,0.08); border: 1px solid rgba(42,107,90,0.25); color: #1a4a3a; }
+  .alert.bad { background: rgba(200,80,42,0.08); border: 1px solid rgba(200,80,42,0.25); color: #7a2a12; }
+
+  /* FLIGHT SEARCH BTN */
+  .flight-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent2);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s;
+    margin-top: 0.5rem;
+  }
+  .flight-btn:hover { background: #1f5245; }
+
+  /* NIGHTS BAR */
+  .nights-visual {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  .nv-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .nv-bar {
+    display: flex;
+    height: 32px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+  }
+  .nv-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 500;
+    color: white;
+    transition: all 0.3s;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .nv-seg.pre { background: var(--accent2); }
+  .nv-seg.race { background: var(--accent); }
+  .nv-seg.post { background: var(--gold); }
+  .nv-legend {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .nv-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .nv-dot {
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* NUMBER INPUTS */
+  .number-stepper {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    width: fit-content;
+  }
+  .stepper-btn {
+    width: 34px; height: 34px;
+    background: var(--paper);
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .stepper-btn:hover { background: var(--paper2); }
+  .stepper-val {
+    padding: 0 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    min-width: 48px;
+    text-align: center;
+    line-height: 34px;
+  }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .controls { position: static; height: auto; }
+    .output { padding: 1.5rem; }
+    .header { padding: 1.5rem; }
+    .cost-hero { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Trip Planner · 2026</div>
+  <h1>Sri Lanka <em>TukTuk</em><br>Tournament</h1>
+  <div class="header-sub">Adjust dates, team size & extras — total cost updates instantly</div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT: CONTROLS -->
+  <div class="controls">
+
+    <div class="section-head">Dates</div>
+
+    <div class="control-group">
+      <div class="date-row">
+        <div class="date-input-wrap">
+          <label>Fly out (London)</label>
+          <input type="date" id="flyOut" value="2026-10-14" min="2026-10-01" max="2026-10-17" onchange="update()">
+        </div>
+        <div class="date-input-wrap">
+          <label>Fly home</label>
+          <input type="date" id="flyHome" value="2026-10-31" min="2026-10-30" max="2026-11-07" onchange="update()">
+        </div>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-top:6px;">Tournament runs Oct 18–30 (fixed)</div>
+    </div>
+
+    <div class="section-head">Team</div>
+
+    <div class="control-group">
+      <span class="control-label">Number of people</span>
+      <div class="number-stepper">
+        <button class="stepper-btn" onclick="changePeople(-1)">−</button>
+        <div class="stepper-val" id="peopleVal">3</div>
+        <button class="stepper-btn" onclick="changePeople(1)">+</button>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-top:6px;">Max 3 per tuk tuk · more people = 2 tuk tuks</div>
+    </div>
+
+    <div class="section-head">Flights</div>
+
+    <div class="control-group">
+      <div class="flight-options" id="flightOptions">
+        <label class="flight-option selected" onclick="selectFlight(this, 700)">
+          <div class="flight-dot"></div>
+          <div class="flight-info">
+            <div class="flight-name">SriLankan Airlines</div>
+            <div class="flight-detail">Direct · LHR → CMB · ~10.5hrs</div>
+          </div>
+          <div class="flight-price">£700</div>
+        </label>
+        <label class="flight-option" onclick="selectFlight(this, 580)">
+          <div class="flight-dot"></div>
+          <div class="flight-info">
+            <div class="flight-name">Qatar Airways</div>
+            <div class="flight-detail">Via Doha · ~13hrs</div>
+          </div>
+          <div class="flight-price">£580</div>
+        </label>
+        <label class="flight-option" onclick="selectFlight(this, 620)">
+          <div class="flight-dot"></div>
+          <div class="flight-info">
+            <div class="flight-name">Emirates</div>
+            <div class="flight-detail">Via Dubai · ~14hrs</div>
+          </div>
+          <div class="flight-price">£620</div>
+        </label>
+        <label class="flight-option" onclick="selectFlight(this, 540)">
+          <div class="flight-dot"></div>
+          <div class="flight-info">
+            <div class="flight-name">Etihad Airways</div>
+            <div class="flight-detail">Via Abu Dhabi · ~14hrs</div>
+          </div>
+          <div class="flight-price">£540</div>
+        </label>
+        <label class="flight-option" onclick="selectFlight(this, 490)">
+          <div class="flight-dot"></div>
+          <div class="flight-info">
+            <div class="flight-name">Turkish Airlines</div>
+            <div class="flight-detail">Via Istanbul · ~16hrs</div>
+          </div>
+          <div class="flight-price">£490</div>
+        </label>
+      </div>
+    </div>
+
+    <div class="section-head">Accommodation style</div>
+
+    <div class="control-group">
+      <span class="control-label">Nightly budget (extra nights)</span>
+      <div class="slider-wrap">
+        <input type="range" id="hotelBudget" min="30" max="250" value="80" step="10" oninput="update()">
+        <div class="slider-val" id="hotelBudgetVal">£80/night</div>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-top:4px;">5 nights hotel included in race entry</div>
+    </div>
+
+    <div class="section-head">Extras</div>
+
+    <div class="control-group">
+      <div class="checkbox-group">
+        <label class="checkbox-item checked" onclick="toggleExtra(this)">
+          <input type="checkbox" checked>
+          <div class="check-box">✓</div>
+          <div class="checkbox-label">ETA Visa (Sri Lanka)</div>
+          <div class="checkbox-price">£28/pp</div>
+        </label>
+        <label class="checkbox-item checked" onclick="toggleExtra(this)">
+          <input type="checkbox" checked>
+          <div class="check-box">✓</div>
+          <div class="checkbox-label">Travel insurance (adventure)</div>
+          <div class="checkbox-price">£100/pp</div>
+        </label>
+        <label class="checkbox-item checked" onclick="toggleExtra(this)">
+          <input type="checkbox" checked>
+          <div class="check-box">✓</div>
+          <div class="checkbox-label">International Driving Permit</div>
+          <div class="checkbox-price">£6/pp</div>
+        </label>
+        <label class="checkbox-item" onclick="toggleExtra(this)">
+          <input type="checkbox">
+          <div class="check-box"></div>
+          <div class="checkbox-label">Airport transfer (Colombo)</div>
+          <div class="checkbox-price">£25/pp</div>
+        </label>
+        <label class="checkbox-item" onclick="toggleExtra(this)">
+          <input type="checkbox">
+          <div class="check-box"></div>
+          <div class="checkbox-label">Pre-race Colombo (2 nights)</div>
+          <div class="checkbox-price">£80/night</div>
+        </label>
+        <label class="checkbox-item" onclick="toggleExtra(this)">
+          <input type="checkbox">
+          <div class="check-box"></div>
+          <div class="checkbox-label">Negombo night (pre-race)</div>
+          <div class="checkbox-price">£50/room</div>
+        </label>
+      </div>
+    </div>
+
+    <div class="section-head">Daily spend</div>
+    <div class="control-group">
+      <span class="control-label">Food & activities per person/day</span>
+      <div class="slider-wrap">
+        <input type="range" id="dailySpend" min="15" max="80" value="30" step="5" oninput="update()">
+        <div class="slider-val" id="dailySpendVal">£30/day</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: OUTPUT -->
+  <div class="output">
+
+    <!-- COST HERO -->
+    <div class="cost-hero">
+      <div>
+        <div class="cost-label-sm">Total trip cost</div>
+        <div class="cost-total-num" id="totalCost">£0</div>
+        <div class="cost-total-sub" id="totalNights">— nights · — people</div>
+      </div>
+      <div class="cost-per-person">
+        <div class="cost-pp-num" id="perPerson">£0</div>
+        <div class="cost-pp-label">per person</div>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div id="alerts"></div>
+
+    <!-- NIGHTS BAR -->
+    <div class="nights-visual">
+      <div class="nv-title">Trip breakdown by phase</div>
+      <div class="nv-bar" id="nightsBar">
+        <div class="nv-seg pre" id="barPre" style="width:20%">Pre</div>
+        <div class="nv-seg race" id="barRace" style="width:70%">Tournament</div>
+        <div class="nv-seg post" id="barPost" style="width:10%">Post</div>
+      </div>
+      <div class="nv-legend">
+        <div class="nv-legend-item"><div class="nv-dot" style="background:var(--accent2)"></div><span id="legPre">Pre-race</span></div>
+        <div class="nv-legend-item"><div class="nv-dot" style="background:var(--accent)"></div><span>Tournament (13 days)</span></div>
+        <div class="nv-legend-item"><div class="nv-dot" style="background:var(--gold)"></div><span id="legPost">Post-race</span></div>
+      </div>
+    </div>
+
+    <!-- COST BREAKDOWN -->
+    <div class="breakdown" id="breakdownTable">
+      <div class="breakdown-head">Cost breakdown · all figures in GBP</div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="timeline" style="margin-top:2rem;">
+      <div class="timeline-title">Your trip timeline</div>
+      <div class="timeline-grid" id="timelineGrid"></div>
+    </div>
+
+    <!-- BOOK NOW -->
+    <div style="margin-top:2rem; padding:1.5rem; background:var(--paper2); border-radius:8px; border:1px solid var(--border);">
+      <div style="font-family:'Playfair Display',serif; font-size:1.1rem; margin-bottom:0.5rem;">Ready to book?</div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:1rem; line-height:1.6;">Register before spots fill — only $100/person deposit to secure. Final payment not due until July 2026.</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="https://tuktuktournament.com/product/2026-tuktuk-tournament/" target="_blank" class="flight-btn">Register for the tournament →</a>
+        <a href="#" onclick="searchFlights()" class="flight-btn" style="background:var(--muted);">Search flights on Skyscanner →</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let people = 3;
+  let flightPrice = 700;
+  let extras = {};
+
+  const RACE_ENTRY_PP = 790; // ~$1000 USD
+  const RACE_DEPOSIT_TEAM = 40; // ~$150 USD split
+  const RACE_START = new Date('2026-10-18');
+  const RACE_END = new Date('2026-10-30');
+
+  function fmt(n) {
+    return '£' + Math.round(n).toLocaleString('en-GB');
+  }
+
+  function daysBetween(a, b) {
+    return Math.round((b - a) / (1000*60*60*24));
+  }
+
+  function addDays(date, days) {
+    const d = new Date(date);
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+
+  function fmtDate(d) {
+    return d.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+  }
+
+  function fmtDateShort(d) {
+    return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short' });
+  }
+
+  function selectFlight(el, price) {
+    document.querySelectorAll('.flight-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    flightPrice = price;
+    update();
+  }
+
+  function changePeople(delta) {
+    people = Math.max(1, Math.min(8, people + delta));
+    document.getElementById('peopleVal').textContent = people;
+    update();
+  }
+
+  function toggleExtra(el) {
+    el.classList.toggle('checked');
+    const cb = el.querySelector('input');
+    cb.checked = !cb.checked;
+    const checkBox = el.querySelector('.check-box');
+    checkBox.textContent = cb.checked ? '✓' : '';
+    update();
+  }
+
+  function getExtras() {
+    const items = document.querySelectorAll('.checkbox-item');
+    let extras = [];
+    items.forEach(item => {
+      const cb = item.querySelector('input');
+      if (cb.checked) {
+        const label = item.querySelector('.checkbox-label').textContent;
+        const priceText = item.querySelector('.checkbox-price').textContent;
+        extras.push({ label, priceText });
+      }
+    });
+    return extras;
+  }
+
+  function parseExtraPrice(priceText, people, nights) {
+    if (priceText.includes('/pp')) {
+      return parseFloat(priceText.replace('£','').replace('/pp','')) * people;
+    }
+    if (priceText.includes('/night')) {
+      const nightly = parseFloat(priceText.replace('£','').replace('/night',''));
+      if (priceText.includes('2 nights')) return nightly * 2;
+      return nightly;
+    }
+    if (priceText.includes('/room')) {
+      return parseFloat(priceText.replace('£','').replace('/room',''));
+    }
+    return 0;
+  }
+
+  function update() {
+    const flyOut = new Date(document.getElementById('flyOut').value);
+    const flyHome = new Date(document.getElementById('flyHome').value);
+    const hotelBudget = parseInt(document.getElementById('hotelBudget').value);
+    const dailySpend = parseInt(document.getElementById('dailySpend').value);
+
+    document.getElementById('hotelBudgetVal').textContent = '£' + hotelBudget + '/night';
+    document.getElementById('dailySpendVal').textContent = '£' + dailySpend + '/day';
+
+    const totalNights = daysBetween(flyOut, flyHome);
+    const preRaceNights = Math.max(0, daysBetween(flyOut, RACE_START));
+    const postRaceNights = Math.max(0, daysBetween(RACE_END, flyHome));
+    const raceNights = 13;
+
+    // Accommodation during race: 5 included, rest DIY
+    const extraRaceNights = Math.max(0, raceNights - 5);
+    const raceAccomCost = extraRaceNights * hotelBudget * Math.ceil(people / 3);
+
+    // Pre/post accommodation
+    const preAccomCost = preRaceNights * hotelBudget * Math.ceil(people / 3);
+    const postAccomCost = postRaceNights * hotelBudget * Math.ceil(people / 3);
+
+    // Flights (per person)
+    const flightTotal = flightPrice * people;
+
+    // Race entry
+    const raceEntryTotal = RACE_ENTRY_PP * people;
+    const raceDepositTotal = RACE_DEPOSIT_TEAM * Math.ceil(people / 3);
+
+    // Daily spend
+    const dailyTotal = dailySpend * people * totalNights;
+
+    // Extras
+    const extrasItems = getExtras();
+    let extrasTotal = 0;
+    extrasItems.forEach(e => {
+      extrasTotal += parseExtraPrice(e.priceText, people, totalNights);
+    });
+
+    // Number of tuk tuks
+    const tukTuks = Math.ceil(people / 3);
+
+    const grandTotal = flightTotal + raceEntryTotal + raceDepositTotal + raceAccomCost + preAccomCost + postAccomCost + dailyTotal + extrasTotal;
+    const perPerson = grandTotal / people;
+
+    // Update hero
+    document.getElementById('totalCost').textContent = fmt(grandTotal);
+    document.getElementById('perPerson').textContent = fmt(perPerson);
+    document.getElementById('totalNights').textContent = totalNights + ' nights · ' + people + ' people' + (tukTuks > 1 ? ' · ' + tukTuks + ' tuk tuks' : '');
+
+    // Bar
+    const total = preRaceNights + raceNights + postRaceNights;
+    const preW = Math.max(5, (preRaceNights / total) * 100);
+    const raceW = Math.max(5, (raceNights / total) * 100);
+    const postW = Math.max(5, (postRaceNights / total) * 100);
+    document.getElementById('barPre').style.width = preW + '%';
+    document.getElementById('barRace').style.width = raceW + '%';
+    document.getElementById('barPost').style.width = postW + '%';
+    document.getElementById('barPre').textContent = preRaceNights > 0 ? preRaceNights + 'n' : '';
+    document.getElementById('barRace').textContent = '13 nights';
+    document.getElementById('barPost').textContent = postRaceNights > 0 ? postRaceNights + 'n' : '';
+    document.getElementById('legPre').textContent = 'Pre-race (' + preRaceNights + ' nights)';
+    document.getElementById('legPost').textContent = 'Post-race (' + postRaceNights + ' nights)';
+
+    // Alerts
+    const alerts = [];
+    if (preRaceNights < 3) alerts.push({ type:'warn', text:'Flying in less than 3 days before the tournament starts. Consider arriving earlier — the Oct 17 welcome night is not to be missed, and jet lag is real.' });
+    if (preRaceNights >= 4) alerts.push({ type:'good', text:'Great buffer before the race. You\'ll have time to acclimatise and explore Colombo properly.' });
+    if (postRaceNights === 0) alerts.push({ type:'bad', text:'Flying home the day of the finish party? Brave. The Oct 30 party is epic — leave at least one day recovery buffer.' });
+    if (people > 3) alerts.push({ type:'warn', text:'More than 3 people means you\'ll need ' + tukTuks + ' tuk tuks. Entry cost is per person but you may want to coordinate teams.' });
+    if (flyOut < new Date('2026-10-10')) alerts.push({ type:'good', text:'Plenty of time pre-race! Great for a proper Sri Lanka north/cultural triangle exploration before chaos begins.' });
+
+    let alertHTML = '';
+    alerts.forEach(a => {
+      const icons = { warn: '⚠', good: '✓', bad: '!' };
+      alertHTML += `<div class="alert ${a.type}"><span class="alert-icon">${icons[a.type]}</span><span>${a.text}</span></div>`;
+    });
+    document.getElementById('alerts').innerHTML = alertHTML;
+
+    // Breakdown
+    let rows = [
+      { label: 'Return flights', note: selectedFlightName() + ' · ' + people + ' people', amount: flightTotal },
+      { label: 'TukTuk Tournament entry', note: '$1,000/person · ' + people + ' people', amount: raceEntryTotal },
+      { label: 'Team security deposit', note: 'Refundable · ' + tukTuks + ' tuk tuk' + (tukTuks>1?'s':''), amount: raceDepositTotal },
+    ];
+
+    if (preRaceNights > 0) rows.push({ label: 'Pre-race accommodation', note: preRaceNights + ' nights · ' + tukTuks + ' room' + (tukTuks>1?'s':''), amount: preAccomCost });
+    if (extraRaceNights > 0) rows.push({ label: 'Race accommodation (extra nights)', note: extraRaceNights + ' nights beyond included 5 · £' + hotelBudget + '/night', amount: raceAccomCost });
+    if (postRaceNights > 0) rows.push({ label: 'Post-race accommodation', note: postRaceNights + ' nights · ' + tukTuks + ' room' + (tukTuks>1?'s':''), amount: postAccomCost });
+
+    rows.push({ label: 'Food, drink & activities', note: '£' + dailySpend + '/person/day · ' + totalNights + ' days', amount: dailyTotal });
+
+    extrasItems.forEach(e => {
+      const cost = parseExtraPrice(e.priceText, people, totalNights);
+      rows.push({ label: e.label, note: e.priceText, amount: cost });
+    });
+
+    let tableHTML = '<div class="breakdown-head">Cost breakdown · all figures in GBP</div>';
+    rows.forEach(r => {
+      tableHTML += `<div class="breakdown-row">
+        <div><div class="br-label">${r.label}</div><div class="br-note">${r.note}</div></div>
+        <div class="br-amount">${fmt(r.amount)}</div>
+      </div>`;
+    });
+    tableHTML += `<div class="breakdown-row total">
+      <div><div class="br-label" style="font-weight:500;">Total</div><div class="br-note">${fmt(perPerson)} per person</div></div>
+      <div class="br-amount total-amount">${fmt(grandTotal)}</div>
+    </div>`;
+    document.getElementById('breakdownTable').innerHTML = tableHTML;
+
+    // Timeline
+    let tlItems = [];
+    tlItems.push({ date: fmtDateShort(flyOut), name: 'Fly London → Colombo', desc: selectedFlightName(), type: 'travel' });
+
+    if (preRaceNights >= 2) {
+      tlItems.push({ date: fmtDateShort(addDays(flyOut, 1)), name: 'Colombo', desc: 'Recover, explore, eat well', type: '' });
+    }
+    if (preRaceNights >= 1) {
+      const negomboDay = addDays(RACE_START, -1);
+      tlItems.push({ date: fmtDateShort(negomboDay), name: 'Negombo — welcome night', desc: 'Meet your fellow teams', type: 'key' });
+    }
+    tlItems.push({ date: '18 Oct', name: 'Tournament starts', desc: 'Red Bull start line · Negombo', type: 'race' });
+    tlItems.push({ date: '18–30 Oct', name: '13 days across Sri Lanka', desc: 'Sigiriya, Kandy, Ella, Yala, south coast — your route, your rules', type: 'race' });
+    tlItems.push({ date: '30 Oct', name: 'Finish line & party', desc: 'Podium, celebrations, sleep optional', type: 'race' });
+
+    if (postRaceNights >= 1) {
+      tlItems.push({ date: fmtDateShort(addDays(RACE_END, 1)), name: 'Recovery day', desc: 'Galle or south coast beach', type: '' });
+    }
+    tlItems.push({ date: fmtDateShort(flyHome), name: 'Fly home', desc: 'London via ' + selectedFlightHub(), type: 'travel' });
+
+    let tlHTML = '';
+    tlItems.forEach(item => {
+      tlHTML += `<div class="tl-item">
+        <div class="tl-date">${item.date}</div>
+        <div class="tl-content ${item.type}">
+          <div class="tl-name">${item.name}</div>
+          <div class="tl-desc">${item.desc}</div>
+        </div>
+      </div>`;
+    });
+    document.getElementById('timelineGrid').innerHTML = tlHTML;
+  }
+
+  function selectedFlightName() {
+    const sel = document.querySelector('.flight-option.selected .flight-name');
+    return sel ? sel.textContent : 'SriLankan Airlines';
+  }
+
+  function selectedFlightHub() {
+    const sel = document.querySelector('.flight-option.selected .flight-detail');
+    if (!sel) return 'Colombo';
+    const t = sel.textContent;
+    if (t.includes('Doha')) return 'Doha';
+    if (t.includes('Dubai')) return 'Dubai';
+    if (t.includes('Abu Dhabi')) return 'Abu Dhabi';
+    if (t.includes('Istanbul')) return 'Istanbul';
+    return 'Colombo';
+  }
+
+  function searchFlights() {
+    const flyOut = document.getElementById('flyOut').value.replace(/-/g, '');
+    const flyHome = document.getElementById('flyHome').value.replace(/-/g, '');
+    window.open(`https://www.skyscanner.net/transport/flights/lond/cmb/${flyOut}/${flyHome}/?adults=${people}&cabinclass=economy`, '_blank');
+  }
+
+  // Init
+  update();
+</script>
+</body>
+</html>
